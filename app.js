@@ -588,5 +588,18 @@ if (location.protocol === "file:") {
   $("msg").textContent = "Hai aperto il file direttamente: per vedere la mappa chiudi questa pagina e fai doppio clic su avvia.command.";
   $("msg").hidden = false;
 } else if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js");
+  // Aggiornamento automatico: controlla una nuova versione all'apertura e quando l'app torna in primo piano
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {
+    const controlla = () => reg.update().catch(() => {});
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") controlla(); });
+    controlla();
+  });
+  // quando la nuova versione prende il controllo, ricarica una volta
+  let ricaricata = false;
+  const avevaController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!avevaController || ricaricata) return;
+    ricaricata = true;
+    location.reload();
+  });
 }
