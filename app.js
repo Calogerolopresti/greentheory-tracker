@@ -218,7 +218,7 @@ function disegna() {
     if (salvati[s.id]?.nota) { const n = document.createElement("em"); n.textContent = salvati[s.id].nota; testo.append(n); }
     testo.prepend(nome, info);
     b.append(pallino(stato(s), s), testo);
-    b.onclick = () => { apri(s); mappa?.panTo([s.lat, s.lng]); };
+    b.onclick = () => { mappa?.setView([s.lat, s.lng], Math.max(mappa.getZoom(), 10)); apri(s); };
     li.append(b);
     return li;
   }));
@@ -351,7 +351,7 @@ function prossime() {
     quando.textContent = `${g}/${m}`;
     if (d < oggi) b.classList.add("late");
     b.append(quando, s.nome);
-    b.onclick = () => { apri(s); mappa?.panTo([s.lat, s.lng]); };
+    b.onclick = () => { mappa?.setView([s.lat, s.lng], Math.max(mappa.getZoom(), 10)); apri(s); };
     return b;
   }));
 }
@@ -550,7 +550,7 @@ function statistiche() {
 const mobile = () => matchMedia("(max-width: 959px)").matches;
 function vista() {
   const h = location.hash.slice(1);
-  const v = ["statistiche", "elenco", "mappa"].includes(h) ? h : "mappa";
+  const v = h === "statistiche" ? "statistiche" : "sedi"; // #mappa e #elenco vecchi portano a Sedi
   document.body.dataset.view = v;
   document.querySelectorAll("#bottomnav a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.v === v));
   const stats = v === "statistiche";
@@ -568,7 +568,8 @@ $("tab-map").onclick = (e) => { e.preventDefault(); history.pushState(null, "", 
 $("d-onmap").onclick = () => {
   const s = corrente;
   $("sheet").close();
-  if (location.hash !== "#mappa") { location.hash = "#mappa"; }
+  if (location.hash === "#statistiche") location.hash = "#sedi";
+  scrollTo({ top: 0, behavior: "smooth" });
   setTimeout(() => { mappa?.invalidateSize(); mappa?.setView([s.lat, s.lng], 14); }, 60);
 };
 // Al cambio di orientamento o dimensione la mappa si ricalcola

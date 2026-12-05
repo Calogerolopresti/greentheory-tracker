@@ -308,21 +308,14 @@ body.locked > :not(#lock):not(script) { visibility: hidden; }
   #bottomnav a[aria-current] { color: var(--accent); background: #39e26a14; }
   body.locked #bottomnav { display: none; }
 
-  /* Vista Mappa: mappa a tutto schermo sotto i filtri */
-  body[data-view="mappa"] #progress, body[data-view="mappa"] #upcoming, body[data-view="mappa"] #side { display: none; }
-  body[data-view="mappa"] main { display: block; }
-  body[data-view="mappa"] #mapwrap { display: block; }
-  body[data-view="mappa"] #map, body[data-view="mappa"] #mapwrap #map {
-    height: calc(100dvh - 62px - 52px - 68px - env(safe-area-inset-bottom)); min-height: 300px; margin: 0 10px; border-radius: 16px; }
-  body[data-view="mappa"] #filters { padding-top: 4px; }
-  .mapbtns { right: 20px; }
+  /* Vista Sedi: mappa in alto che resta visibile, elenco sotto che scorre */
+  body[data-view="sedi"] main { display: block; }
+  #mapwrap { position: sticky; top: 62px; z-index: 800; padding: 0 0 10px;
+    background: linear-gradient(var(--bg) 85%, transparent); }
+  #mapwrap #map { height: clamp(220px, 38dvh, 420px); margin: 0 10px; border-radius: 16px; }
+  .mapbtns { right: 20px; top: 10px; }
   .mapbtns button { width: 44px; height: 44px; }
-
-  /* Vista Elenco: tutto scorre in modo naturale */
-  body[data-view="elenco"] #mapwrap { display: none; }
-  body[data-view="elenco"] main { display: block; }
-  body[data-view="elenco"] #side { display: block; padding: 0 14px; }
-  body[data-view="elenco"] #search { position: sticky; top: 62px; z-index: 5; box-shadow: 0 -10px 0 var(--bg), 0 6px 14px #000a; }
+  #side { display: block; padding: 0 14px; }
   #list { overflow: visible; padding-bottom: 12px; display: block !important; }
   #list li + li { margin-top: 8px !important; }
   #list button { min-height: 64px; }
