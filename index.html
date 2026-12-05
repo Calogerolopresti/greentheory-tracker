@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tracker sedi UP Level → GreenTheory</title>
+<meta name="theme-color" content="#101312">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <div>
+      <h1>UP Level <span>→</span> GreenTheory</h1>
+      <p>Tracker personale · non ufficiale</p>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Sezioni">
+    <a href="#" id="tab-map" aria-current="page">Mappa</a>
+    <a href="#statistiche" id="tab-stats">Statistiche</a>
+  </nav>
+  <div class="backup">
+    <button id="csv" type="button" class="ghost" title="Esporta tabella per Excel">▦<span> Excel</span></button>
+    <button id="export" type="button" class="ghost" title="Salva backup">⤓<span> Salva</span></button>
+    <label class="button ghost" title="Carica backup">⤒<span> Carica</span><input id="import" type="file" accept="application/json,.json" hidden></label>
+  </div>
+</header>
+<section id="progress" aria-label="Avanzamento">
+  <div class="prog-top"><strong id="p-num">0</strong><span id="p-label"></span></div>
+  <div class="bar"><i id="p-bar"></i></div>
+</section>
+<p id="msg" role="status" hidden></p>
+<nav id="filters" aria-label="Filtra per stato"></nav>
+<section id="upcoming" hidden aria-label="Prossime aperture">
+  <h2>Prossime aperture</h2>
+  <div id="upcoming-list"></div>
+</section>
+<main>
+  <div id="mapwrap">
+    <div id="map" aria-label="Mappa delle sedi"></div>
+    <div class="mapbtns">
+      <button id="locate" type="button" title="La mia posizione" aria-label="La mia posizione">◎</button>
+      <button id="fit" type="button" title="Mostra tutte" aria-label="Mostra tutte le sedi filtrate">⤢</button>
+    </div>
+  </div>
+  <section id="side">
+    <input id="search" type="search" enterkeyhint="search" placeholder="Cerca città o regione" aria-label="Cerca città o regione">
+    <div class="tools">
+      <select id="region" aria-label="Regione"><option value="">Tutte le regioni</option></select>
+      <select id="sort" aria-label="Ordina">
+        <option value="regione">Ordine: regione</option>
+        <option value="nome">Ordine: nome A–Z</option>
+        <option value="apertura">Ordine: prossima apertura</option>
+        <option value="aggiornate">Ordine: ultime modifiche</option>
+        <option value="vicine">Ordine: più vicine</option>
+      </select>
+    </div>
+    <p id="count" class="muted"></p>
+    <ul id="list"></ul>
+  </section>
+</main>
+<section id="stats" hidden aria-label="Statistiche">
+  <div class="hero">
+    <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="ring-bg"/><circle cx="60" cy="60" r="50" class="ring-fg" id="st-ring"/></svg><b id="st-pct">0%</b></div>
+    <div>
+      <p class="eyebrow">Conversione UP Level → GreenTheory</p>
+      <h2 id="st-title"></h2>
+      <p class="muted" id="st-sub"></p>
+    </div>
+  </div>
+  <div class="tiles" id="st-tiles"></div>
+  <div class="cards">
+    <article class="card wide">
+      <h3>Stato per regione</h3>
+      <div class="legend" id="st-legend"></div>
+      <div id="st-regions"></div>
+      <details><summary>Vedi come tabella</summary><table id="st-table"></table></details>
+    </article>
+    <article class="card">
+      <h3>Aperture GreenTheory per mese</h3>
+      <p class="muted">Da quando le segni nell'app</p>
+      <div id="st-months" class="months"></div>
+    </article>
+    <article class="card">
+      <h3>Tempi dei lavori</h3>
+      <div id="st-times"></div>
+    </article>
+    <article class="card">
+      <h3>Prossime aperture</h3>
+      <ul id="st-next" class="rows"></ul>
+    </article>
+    <article class="card">
+      <h3>Ultime modifiche</h3>
+      <ul id="st-last" class="rows"></ul>
+    </article>
+  </div>
+</section>
+<dialog id="sheet">
+  <div class="grab" aria-hidden="true"></div>
+  <form method="dialog"><button class="close" aria-label="Chiudi">✕</button></form>
+  <h2 id="d-name"></h2>
+  <p id="d-address"></p>
+  <p id="d-origin" class="muted"></p>
+  <fieldset id="d-states"><legend>Stato attuale</legend></fieldset>
+  <div id="d-opening-box" hidden>
+    <label>Quando aprirà<input id="d-opening" type="date" min="2026-01-01" max="2099-12-31"></label>
+    <p id="d-countdown" class="muted" role="status"></p>
+  </div>
+  <p id="d-updated" class="muted"></p>
+  <details id="d-history" hidden><summary>Storico modifiche</summary><ul id="d-history-list"></ul></details>
+  <label>Nota<textarea id="d-note" rows="3" placeholder="es. lavori iniziati, riapre a gennaio"></textarea></label>
+  <label>Profilo Instagram<input id="d-ig" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="nome_profilo"></label>
+  <p class="links">
+    <a id="d-iglink" target="_blank" rel="noopener">Apri Instagram</a>
+    <a id="d-maps" target="_blank" rel="noopener">Indicazioni</a>
+  </p>
+</dialog>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

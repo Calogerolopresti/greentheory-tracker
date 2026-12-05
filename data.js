@@ -1,0 +1,40 @@
+// Sedi: indirizzi e coordinate dalla mappa di greentheory.it (dato aggiornato al 07/10/2026).
+// Profili Instagram verificati nella ricerca di Instagram il 05/12/2026 (Pescara: non trovato).
+// Campi: id, nome, regione, via, lat, lng, instagram, exUpLevel, statoIniziale
+const SEDI = [
+  ["palermo-1","Palermo 1","Sicilia","Viale Regione Siciliana Nord Ovest, 2289",38.1239912,13.3296198,"greentheory__palermo",true,"uplevel"],
+  ["palermo-2","Palermo 2","Sicilia","Via Zucchetto, 14",38.0953458,13.4232589,"greentheory_palermo2",true,"uplevel"],
+  ["catania-1","Catania 1","Sicilia","Via Cagliari, 97",37.5213791,15.095458,"greentheory_catania",true,"uplevel"],
+  ["catania-2","Catania 2","Sicilia","Via San Giuseppe la Rena, 67",37.478722,15.0760072,"greentheory_catania2",true,"uplevel"],
+  ["gravina-di-catania","Gravina di Catania","Sicilia","Via Don Bosco, 36",37.5579072,15.0717089,"greentheory_gravinadicatania",true,"uplevel"],
+  ["misterbianco","Misterbianco","Sicilia","Via Zirinco, 1, c/c L'Arena",37.5117967,15.0211437,"greentheory_misterbianco",true,"uplevel"],
+  ["ragusa-1","Ragusa 1","Sicilia","Viale delle Americhe, C.da Rabbanova, c/c Ibleo",36.9403154,14.6625902,"greentheory_ragusa",true,"uplevel"],
+  ["ragusa-2","Ragusa 2","Sicilia","Via Rossitto, 9",36.9287828,14.7094767,"greentheory_ragusa2",true,"arrivo"],
+  ["modica","Modica","Sicilia","c/c La Fortezza",36.8320214,14.7896599,"greentheory_modica",true,"uplevel"],
+  ["messina","Messina","Sicilia","Via Adolfo Celi, 117",38.150384,15.5294946,"greentheory_messina",true,"uplevel"],
+  ["milazzo","Milazzo","Sicilia","Contrada Faraone, 113",38.1805884,15.2668481,"greentheory_milazzo",true,"uplevel"],
+  ["siracusa","Siracusa","Sicilia","Via Necropoli del Fusco, 21, c/c Archimede",37.067904,15.2625596,"greentheory_siracusa",true,"uplevel"],
+  ["castrofilippo","Castrofilippo","Sicilia","c/c Le Vigne, Contrada Cometi",37.3865711,13.7672338,"greentheory_castrofilippo",true,"uplevel"],
+  ["caltanissetta","Caltanissetta","Sicilia","Viale Sicilia, 8",37.4918265,14.0516669,"greentheory_caltanissetta",true,"uplevel"],
+  ["enna","Enna","Sicilia","Via Angelo Tranchida, Santa Lucia",37.5487376,14.2909501,"greentheory_enna",true,"uplevel"],
+  ["bari","Bari","Puglia","Via Caldarola, 65",41.1002054,16.9135554,"greentheory__bari",true,"uplevel"],
+  ["molfetta","Molfetta","Puglia","Via Giuseppe Ungaretti, 16",41.193335,16.6016333,"greentheory_molfetta",true,"uplevel"],
+  ["bisceglie","Bisceglie","Puglia","Via Padre Massimiliano Kolbe",41.2318661,16.4926353,"greentheory_bisceglie",true,"uplevel"],
+  ["trani","Trani","Puglia","Via Papa Giovanni XXIII, 85",41.2816051,16.3975214,"greentheory_trani",true,"uplevel"],
+  ["andria","Andria","Puglia","Corso Cavour, 17",41.226946,16.298576,"greentheory_andria",true,"arrivo"],
+  ["foggia-1","Foggia 1","Puglia","Via Gioberti",41.434415,15.5257018,"greentheory_foggia",true,"uplevel"],
+  ["foggia-2","Foggia 2","Puglia","Viale degli Artigiani, 62",41.47402,15.5586,"greentheory_foggia2",true,"uplevel"],
+  ["cerignola","Cerignola","Puglia","Via Melfi",41.2500251,15.892435,"greentheory_cerignola",true,"uplevel"],
+  ["altamura","Altamura","Puglia","Via Madonna della Croce ang. Via Regina Margherita, 75/b",40.8337698,16.5523637,"greentheory_altamura",true,"uplevel"],
+  ["putignano","Putignano","Puglia","Via Stefano da Putignano, 24",40.8481241,17.1188338,"greentheory_putignano",true,"uplevel"],
+  ["taranto-1","Taranto 1","Puglia","Via Lucania, 95",40.45559,17.2549055,"greentheory_taranto",true,"uplevel"],
+  ["taranto-2","Taranto 2","Puglia","Via Carrieri, 1",40.4617448,17.2628124,"greentheory_taranto2",true,"uplevel"],
+  ["massafra","Massafra","Puglia","Corso Roma, 161",40.5853266,17.1231775,"greentheory_massafra",true,"uplevel"],
+  ["latina","Latina","Lazio","Viale Le Corbusier, 91",41.4632312,12.8875053,"greentheory_latina",true,"uplevel"],
+  ["aprilia","Aprilia","Lazio","C.C. Aprilia 2, Via Riserva Nuova",41.5928593,12.6286846,"greentheory_aprilia",true,"uplevel"],
+  ["matera","Matera","Basilicata","Via Maiorana, 9",40.6727989,16.5899001,"greentheory_matera",true,"uplevel"],
+  ["campobasso","Campobasso","Molise","Corso Francesco Bucci, 50",41.5582316,14.6611511,"greentheory_campobasso",true,"uplevel"],
+  ["montesilvano","Montesilvano","Abruzzo","Corso Umberto I n. 474",42.501506,14.167953,"greentheory_montesilvano",false,"arrivo"],
+  ["pescara","Pescara","Abruzzo","Indirizzo non ancora comunicato",42.464826,14.214095,"",false,"arrivo"]
+].map(([id,nome,regione,via,lat,lng,instagram,exUpLevel,statoIniziale]) =>
+  ({id,nome,regione,via,lat,lng,instagram,exUpLevel,statoIniziale}));
