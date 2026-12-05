@@ -11,7 +11,17 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="locked">
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+  <form id="lock-form" class="lock-card" autocomplete="off">
+    <img src="logo-greentheory.png" alt="" class="lock-logo">
+    <h1 id="lock-title">Accesso</h1>
+    <p id="lock-text" class="muted">Inserisci la parola d'accesso.</p>
+    <input id="lock-pw" type="password" autocomplete="current-password" aria-label="Parola d'accesso" required minlength="3">
+    <p id="lock-err" role="alert"></p>
+    <button type="submit" id="lock-btn">Entra</button>
+  </form>
+</div>
 <header>
   <div class="brand">
     <span class="logo" aria-hidden="true"></span>
@@ -27,6 +37,7 @@
   <div class="backup">
     <button id="csv" type="button" class="ghost" title="Esporta tabella per Excel">▦<span> Excel</span></button>
     <button id="export" type="button" class="ghost" title="Salva backup">⤓<span> Salva</span></button>
+    <button id="logout" type="button" class="ghost" title="Blocca">🔒<span> Blocca</span></button>
     <label class="button ghost" title="Carica backup">⤒<span> Carica</span><input id="import" type="file" accept="application/json,.json" hidden></label>
   </div>
 </header>
@@ -125,6 +136,7 @@
 </dialog>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="data.js"></script>
+<script src="lock.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

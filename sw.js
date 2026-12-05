@@ -1,8 +1,8 @@
 // Rete prima, cache come riserva: le modifiche ai file arrivano subito e l'app si apre anche offline.
 // Le tessere della mappa non vengono salvate (regole d'uso di OpenStreetMap).
-const CACHE = "gt-tracker-v6";
+const CACHE = "gt-tracker-v7";
 const FILES = [
-  "./", "index.html", "style.css", "app.js", "data.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "logo-uplevel.png", "logo-greentheory.png",
+  "./", "index.html", "style.css", "app.js", "lock.js", "data.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "logo-uplevel.png", "logo-greentheory.png",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
 ];
