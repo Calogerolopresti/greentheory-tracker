@@ -47,6 +47,7 @@ function pulisci(dati) {
     if (typeof v.instagram === "string") r.instagram = handle(v.instagram);
     if (typeof v.aggiornato === "string" && !isNaN(Date.parse(v.aggiornato))) r.aggiornato = v.aggiornato;
     if (dataValida(v.apertura)) r.apertura = v.apertura;
+    if (dataValida(v.inizio)) r.inizio = v.inizio;
     if (Array.isArray(v.storico)) {
       const st = v.storico.filter((h) => Object.hasOwn(STATI, h?.stato) && typeof h.data === "string" && !isNaN(Date.parse(h.data)))
         .slice(-50).map((h) => ({ stato: h.stato, data: h.data }));
@@ -76,6 +77,17 @@ function dataValida(testo) {
   return typeof testo === "string" && /^20\d\d-\d\d-\d\d$/.test(testo) && !isNaN(Date.parse(testo));
 }
 // Testo sull'apertura prevista: solo per le sedi chiuse per lavori.
+const giorno = (d) => { const [a, m, g] = d.split("-").map(Number); return new Date(a, m - 1, g); };
+function inizioTesto(s) {
+  const d = salvati[s.id]?.inizio;
+  if (!CON_DATA.includes(stato(s)) || !d) return "";
+  const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
+  const n = Math.round((giorno(d) - oggi) / 86400000);
+  const q = giorno(d).toLocaleDateString("it-IT");
+  if (n > 0) return `lavori dal ${q} (tra ${n} ${n === 1 ? "giorno" : "giorni"})`;
+  if (n === 0) return `lavori iniziano oggi`;
+  return `lavori iniziati il ${q} (${-n} ${n === -1 ? "giorno" : "giorni"} fa)`;
+}
 function previsione(s) {
   const data = salvati[s.id]?.apertura;
   if (!CON_DATA.includes(stato(s)) || !data) return "";
@@ -90,7 +102,7 @@ function previsione(s) {
   if (mancano === 0) return `apre oggi, ${quando}`;
   return `apertura prevista il ${quando}, data passata: da controllare`;
 }
-const descrizione = (s) => [STATI[stato(s)].label, previsione(s)].filter(Boolean).join(" · ");
+const descrizione = (s) => [STATI[stato(s)].label, inizioTesto(s), previsione(s)].filter(Boolean).join(" · ");
 
 function avvisa(testo) {
   $("msg").textContent = testo;
@@ -104,7 +116,9 @@ function riempimento(s) {
   if (!s || !CON_DATA.includes(stato(s)) || !v?.apertura) return null;
   const [a, m, g] = v.apertura.split("-").map(Number);
   const fine = new Date(a, m - 1, g).getTime();
-  const inizio = Date.parse(v.aggiornato || "") || Date.now();
+  // parte dall'inizio lavori indicato; se manca, dal giorno in cui hai cambiato lo stato
+  const inizio = v.inizio ? giorno(v.inizio).getTime() : (Date.parse(v.aggiornato || "") || Date.now());
+  if (Date.now() < inizio) return 0.02; // lavori non ancora cominciati
   if (fine <= inizio) return 1;
   return Math.min(1, Math.max(0.04, (Date.now() - inizio) / (fine - inizio)));
 }
@@ -232,6 +246,7 @@ function apri(s) {
   $("d-note").value = salvati[s.id]?.nota ?? "";
   $("d-ig").value = instagram(s);
   $("d-opening").value = salvati[s.id]?.apertura ?? "";
+  $("d-start").value = salvati[s.id]?.inizio ?? "";
   $("d-maps").href = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`;
   scheda();
   $("sheet").showModal();
@@ -263,7 +278,9 @@ function scheda() {
     li.append(pallino(h.stato), `${STATI[h.stato].label} · ${new Date(h.data).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" })}`);
     return li;
   }));
-  $("d-countdown").textContent = previsione(s);
+  $("d-countdown").textContent = [inizioTesto(s), previsione(s)].filter(Boolean).join(" · ");
+  const p = riempimento(s);
+  if (p !== null) $("d-countdown").textContent += ` · ${Math.round(p * 100)}% del percorso`;
   const data = salvati[s.id]?.aggiornato;
   $("d-updated").textContent = data ? `Stato aggiornato il ${new Date(data).toLocaleDateString("it-IT")}` : "Stato mai aggiornato da te";
   const ig = instagram(s);
@@ -361,6 +378,14 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA" && !$("sheet").open) { e.preventDefault(); $("search").focus(); }
 });
 $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) $("sheet").close(); });
+$("d-start").onchange = (e) => {
+  const v = dataValida(e.target.value) ? e.target.value : undefined;
+  const ap = salvati[corrente.id]?.apertura;
+  if (v && ap && v > ap) { avvisa("L'inizio lavori è dopo la data di apertura: controlla le date."); }
+  modifica(corrente.id, { inizio: v });
+  scheda();
+  disegna();
+};
 $("d-opening").onchange = (e) => {
   // campo svuotato o data incompleta: si toglie la previsione
   modifica(corrente.id, { apertura: dataValida(e.target.value) ? e.target.value : undefined });
@@ -478,18 +503,29 @@ function statistiche() {
   // Tempi dei lavori: dal passaggio a "lavori" al passaggio ad "aperta"
   const durate = [];
   for (const v of Object.values(salvati)) {
+    if (v.inizio && v.stato === "aperta") continue; // calcolata sotto dalla data d'inizio
     let inizio = null;
     for (const h of v.storico || []) {
       if (h.stato === "lavori") inizio = Date.parse(h.data);
       else if (h.stato === "aperta" && inizio) { durate.push(gg(Date.parse(h.data) - inizio)); inizio = null; }
     }
   }
-  const inCorso = SEDI.filter((s) => stato(s) === "lavori").map((s) => gg(Date.now() - (Date.parse(salvati[s.id]?.aggiornato || "") || Date.now())));
+  // durata da inizio lavori ad apertura effettiva, quando hai indicato l'inizio
+  for (const s of SEDI) {
+    const v = salvati[s.id];
+    if (stato(s) !== "aperta" || !v?.inizio) continue;
+    const ap = [...(v.storico || [])].reverse().find((h) => h.stato === "aperta");
+    if (ap) durate.push(Math.max(0, gg(Date.parse(ap.data) - giorno(v.inizio))));
+  }
+  const inCorso = SEDI.filter((s) => stato(s) === "lavori" && (!salvati[s.id]?.inizio || giorno(salvati[s.id].inizio) <= Date.now()))
+    .map((s) => gg(Date.now() - (salvati[s.id]?.inizio ? giorno(salvati[s.id].inizio) : (Date.parse(salvati[s.id]?.aggiornato || "") || Date.now()))));
+  const daIniziare = SEDI.filter((s) => CON_DATA.includes(stato(s)) && salvati[s.id]?.inizio && giorno(salvati[s.id].inizio) > Date.now()).length;
   const media = (a) => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null;
   const righe = [
     ["Durata media dei lavori conclusi", media(durate) != null ? `${media(durate)} giorni` : "—", durate.length ? `su ${durate.length} sedi` : "nessuna sede ancora riaperta dopo i lavori"],
     ["Lavori più brevi", durate.length ? `${Math.min(...durate)} giorni` : "—", ""],
-    ["Cantieri aperti ora", String(inCorso.length), inCorso.length ? `in corso da ${media(inCorso)} giorni in media` : ""]
+    ["Cantieri aperti ora", String(inCorso.length), inCorso.length ? `in corso da ${media(inCorso)} giorni in media` : ""],
+    ["Lavori che devono ancora iniziare", String(daIniziare), ""]
   ];
   $("st-times").replaceChildren(...righe.map(([a, b, c]) => { const d = el("div", "trow"); d.append(el("span", null, a), el("strong", null, b)); if (c) d.append(el("small", null, c)); return d; }));
 

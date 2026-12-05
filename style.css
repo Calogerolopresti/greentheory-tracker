@@ -114,6 +114,7 @@ fieldset button { display: flex; gap: 9px; align-items: center; text-align: left
 fieldset button[aria-pressed="true"] { border-color: var(--text); background: #26302c; font-weight: 700; box-shadow: inset 0 0 0 1px var(--text); }
 #d-opening-box { margin-top: 10px; padding: 12px; border-radius: 12px; background: #2a2110; border: 1px solid #5a4417; }
 #d-opening-box label { color: var(--lavori); margin: 0; }
+.dates { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
 #d-countdown { margin-top: 6px; color: #ffd48a; }
 dialog label { display: block; margin-top: 14px; }
 dialog textarea, dialog label input { display: block; width: 100%; margin-top: 6px; background: var(--bg); text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--text); font-size: 16px; }
