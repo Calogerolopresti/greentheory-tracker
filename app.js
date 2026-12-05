@@ -298,6 +298,15 @@ $("d-ig").onchange = (e) => {
   scheda();
 };
 $("search").oninput = disegna;
+// Menu "⋯" sul telefono
+$("more").onclick = (e) => {
+  e.stopPropagation();
+  const aperto = $("actions").classList.toggle("open");
+  $("more").setAttribute("aria-expanded", aperto);
+};
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#actions") || e.target.closest("button")) { $("actions").classList.remove("open"); $("more").setAttribute("aria-expanded", "false"); }
+});
 // Regioni e ordinamento
 $("region").append(...[...new Set(SEDI.map((s) => s.regione))].sort().map((r) => new Option(r, r)));
 $("region").value = regione;
@@ -538,8 +547,14 @@ function statistiche() {
 }
 
 // Navigazione Mappa / Statistiche
+const mobile = () => matchMedia("(max-width: 959px)").matches;
 function vista() {
-  const stats = location.hash === "#statistiche";
+  const h = location.hash.slice(1);
+  const v = ["statistiche", "elenco", "mappa"].includes(h) ? h : "mappa";
+  document.body.dataset.view = v;
+  document.querySelectorAll("#bottomnav a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.v === v));
+  const stats = v === "statistiche";
+  if (mobile()) scrollTo(0, 0);
   $("stats").hidden = !stats;
   for (const id of ["progress", "filters", "upcoming"]) $(id).classList.toggle("off", stats);
   document.querySelector("main").hidden = stats;
@@ -549,6 +564,21 @@ function vista() {
 }
 addEventListener("hashchange", vista);
 $("tab-map").onclick = (e) => { e.preventDefault(); history.pushState(null, "", location.pathname); vista(); };
+// Dalla scheda: torna alla mappa centrata sulla sede
+$("d-onmap").onclick = () => {
+  const s = corrente;
+  $("sheet").close();
+  if (location.hash !== "#mappa") { location.hash = "#mappa"; }
+  setTimeout(() => { mappa?.invalidateSize(); mappa?.setView([s.lat, s.lng], 14); }, 60);
+};
+// Al cambio di orientamento o dimensione la mappa si ricalcola
+addEventListener("resize", () => mappa?.invalidateSize());
+// Chiusura della scheda con un trascinamento verso il basso (telefono)
+{
+  let y0 = null;
+  $("sheet").addEventListener("touchstart", (e) => { y0 = $("sheet").scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+  $("sheet").addEventListener("touchend", (e) => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 90) $("sheet").close(); y0 = null; }, { passive: true });
+}
 $("sheet").addEventListener("close", () => { if (location.hash === "#statistiche") statistiche(); });
 
 disegna();

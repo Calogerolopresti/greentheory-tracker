@@ -2,7 +2,9 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Tracker sedi UP Level → GreenTheory</title>
 <meta name="theme-color" content="#101312">
 <link rel="manifest" href="manifest.webmanifest">
@@ -34,7 +36,8 @@
     <a href="#" id="tab-map" aria-current="page">Mappa</a>
     <a href="#statistiche" id="tab-stats">Statistiche</a>
   </nav>
-  <div class="backup">
+  <button id="more" type="button" class="ghost more" aria-label="Altre azioni" aria-expanded="false" aria-controls="actions">⋯</button>
+  <div class="backup" id="actions">
     <button id="csv" type="button" class="ghost" title="Esporta tabella per Excel">▦<span> Excel</span></button>
     <button id="export" type="button" class="ghost" title="Salva backup">⤓<span> Salva</span></button>
     <button id="logout" type="button" class="ghost" title="Blocca">🔒<span> Blocca</span></button>
@@ -75,6 +78,11 @@
     <ul id="list"></ul>
   </section>
 </main>
+<nav id="bottomnav" aria-label="Sezioni">
+  <a href="#mappa" data-v="mappa"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>Mappa</a>
+  <a href="#elenco" data-v="elenco"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Elenco</a>
+  <a href="#statistiche" data-v="statistiche"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistiche</a>
+</nav>
 <section id="stats" hidden aria-label="Statistiche">
   <div class="hero">
     <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="ring-bg"/><circle cx="60" cy="60" r="50" class="ring-fg" id="st-ring"/></svg><b id="st-pct">0%</b></div>
@@ -90,7 +98,7 @@
       <h3>Stato per regione</h3>
       <div class="legend" id="st-legend"></div>
       <div id="st-regions"></div>
-      <details><summary>Vedi come tabella</summary><table id="st-table"></table></details>
+      <details><summary>Vedi come tabella</summary><div class="tscroll"><table id="st-table"></table></div></details>
     </article>
     <article class="card">
       <h3>Aperture GreenTheory per mese</h3>
@@ -129,6 +137,7 @@
   <details id="d-history" hidden><summary>Storico modifiche</summary><ul id="d-history-list"></ul></details>
   <label>Nota<textarea id="d-note" rows="3" placeholder="es. lavori iniziati, riapre a gennaio"></textarea></label>
   <label>Profilo Instagram<input id="d-ig" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="nome_profilo"></label>
+  <button type="button" id="d-onmap" class="onmap">Mostra sulla mappa</button>
   <p class="links">
     <a id="d-iglink" target="_blank" rel="noopener">Apri Instagram</a>
     <a id="d-maps" target="_blank" rel="noopener">Indicazioni</a>
